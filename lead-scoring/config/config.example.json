@@ -1,0 +1,121 @@
+{
+  "_comentario": "Copia este archivo como config.json y rellena tus valores. Nunca subas config.json a GitHub.",
+
+  "negocio": {
+    "nombre": "Nombre de tu empresa",
+    "email_comercial": "comercial@tuempresa.com",
+    "email_notificaciones": "notificaciones@tuempresa.com"
+  },
+
+  "n8n": {
+    "webhook_path": "lead-scoring",
+    "webhook_url_produccion": "https://TU-N8N.com/webhook/lead-scoring",
+    "webhook_url_actualizacion": "https://TU-N8N.com/webhook/update-lead"
+  },
+
+  "google_sheets": {
+    "spreadsheet_id": "AQUI_VA_EL_ID_DE_TU_SPREADSHEET",
+    "hoja_leads": "Leads_DB",
+    "hoja_dashboard": "Dashboard",
+    "columnas": {
+      "A": "ID",
+      "B": "Nombre",
+      "C": "Empresa",
+      "D": "Email",
+      "E": "Origen",
+      "F": "Presupuesto",
+      "G": "Urgencia",
+      "H": "Servicio",
+      "I": "Tamaño_empresa",
+      "J": "Pts_Origen",
+      "K": "Pts_Presupuesto",
+      "L": "Pts_Urgencia",
+      "M": "Pts_Servicio",
+      "N": "Pts_Empresa",
+      "O": "Score_Total",
+      "P": "Clasificacion",
+      "Q": "Fecha_entrada",
+      "R": "Estado_comercial"
+    }
+  },
+
+  "scoring": {
+    "umbrales": {
+      "caliente": 80,
+      "templado": 50,
+      "frio": 0
+    },
+    "puntuacion_maxima": 120,
+    "reglas": {
+      "origen": {
+        "_descripcion": "De dónde viene el lead. Máximo 25 puntos.",
+        "referido":   25,
+        "evento":     20,
+        "seo":        15,
+        "linkedin":   15,
+        "publicidad": 10
+      },
+      "presupuesto": {
+        "_descripcion": "Presupuesto estimado del cliente. Máximo 30 puntos.",
+        "mas_10k":   30,
+        "5k_10k":    20,
+        "1k_5k":     10,
+        "menos_1k":  5
+      },
+      "urgencia": {
+        "_descripcion": "Con qué urgencia necesita el servicio. Máximo 25 puntos.",
+        "inmediata":    25,
+        "1_3meses":     15,
+        "3_6meses":     10,
+        "sin_definir":  5
+      },
+      "servicio": {
+        "_descripcion": "Tipo de servicio solicitado. Máximo 20 puntos.",
+        "consultoria": 20,
+        "desarrollo":  15,
+        "marketing":   15,
+        "diseno":      10
+      },
+      "empresa": {
+        "_descripcion": "Tamaño de la empresa del lead. Máximo 20 puntos.",
+        "enterprise": 20,
+        "mediana":    15,
+        "pequena":    10,
+        "autonomo":   5
+      }
+    }
+  },
+
+  "tally": {
+    "form_url": "https://tally.so/r/TU-FORM-ID",
+    "campos": {
+      "nombre":          "Nombre completo",
+      "email":           "Email",
+      "empresa":         "Nombre de tu empresa",
+      "origen":          "¿Cómo nos has conocido?",
+      "presupuesto":     "¿Cuál es tu presupuesto aproximado?",
+      "urgencia":        "¿Con qué urgencia necesitas el servicio?",
+      "servicio":        "¿Qué servicio te interesa?",
+      "tamanyo_empresa": "¿Cuál es el tamaño de tu empresa?"
+    }
+  },
+
+  "notificaciones": {
+    "enviar_caliente": true,
+    "enviar_templado": true,
+    "enviar_frio": false,
+    "asunto_caliente": "🔥 Lead CALIENTE: {nombre} ({score} pts)",
+    "asunto_templado": "🌡️ Lead templado: {nombre} — seguimiento esta semana",
+    "asunto_frio":     "❄️ Lead frío registrado: {nombre}"
+  },
+
+  "estados_comerciales": [
+    "Nuevo",
+    "Contactado",
+    "En seguimiento",
+    "Propuesta enviada",
+    "Negociación",
+    "Cerrado ganado",
+    "Cerrado perdido"
+  ]
+}

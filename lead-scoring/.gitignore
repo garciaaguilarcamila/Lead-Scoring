@@ -1,0 +1,12 @@
+# Archivos con datos reales — nunca subir a GitHub
+config/config.json
+*.env
+.env.*
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+node_modules/
+
+# Logs
+*.log

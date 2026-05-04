@@ -1,0 +1,93 @@
+{
+  "_descripcion": "Leads de prueba con distintas puntuaciones. Úsalos para verificar que el workflow funciona correctamente.",
+
+  "leads": [
+    {
+      "_caso": "Lead CALIENTE — puntuación máxima (120 pts)",
+      "_score_esperado": 120,
+      "_clasificacion_esperada": "Caliente",
+      "nombre": "María López",
+      "empresa": "TechCorp S.A.",
+      "email": "maria@techcorp.com",
+      "origen": "referido",
+      "presupuesto": "mas_10k",
+      "urgencia": "inmediata",
+      "servicio": "consultoria",
+      "tamanyo_empresa": "enterprise"
+    },
+    {
+      "_caso": "Lead CALIENTE — puntuación alta (95 pts)",
+      "_score_esperado": 95,
+      "_clasificacion_esperada": "Caliente",
+      "nombre": "Carlos Fernández",
+      "empresa": "Grupo Industrial Fernández",
+      "email": "carlos@grupofernandez.es",
+      "origen": "evento",
+      "presupuesto": "mas_10k",
+      "urgencia": "inmediata",
+      "servicio": "desarrollo",
+      "tamanyo_empresa": "mediana"
+    },
+    {
+      "_caso": "Lead TEMPLADO — puntuación media-alta (75 pts)",
+      "_score_esperado": 75,
+      "_clasificacion_esperada": "Templado",
+      "nombre": "Ana Martínez",
+      "empresa": "StartupX",
+      "email": "ana@startupx.io",
+      "origen": "linkedin",
+      "presupuesto": "5k_10k",
+      "urgencia": "1_3meses",
+      "servicio": "marketing",
+      "tamanyo_empresa": "pequena"
+    },
+    {
+      "_caso": "Lead TEMPLADO — puntuación media (55 pts)",
+      "_score_esperado": 55,
+      "_clasificacion_esperada": "Templado",
+      "nombre": "Pedro Ruiz",
+      "empresa": "Consultoría Ruiz",
+      "email": "pedro@consultoriaruiz.com",
+      "origen": "seo",
+      "presupuesto": "1k_5k",
+      "urgencia": "1_3meses",
+      "servicio": "consultoria",
+      "tamanyo_empresa": "pequena"
+    },
+    {
+      "_caso": "Lead FRÍO — puntuación baja (35 pts)",
+      "_score_esperado": 35,
+      "_clasificacion_esperada": "Frío",
+      "nombre": "Sara García",
+      "empresa": "Freelance",
+      "email": "sara@gmail.com",
+      "origen": "publicidad",
+      "presupuesto": "menos_1k",
+      "urgencia": "sin_definir",
+      "servicio": "diseno",
+      "tamanyo_empresa": "autonomo"
+    },
+    {
+      "_caso": "Lead FRÍO — puntuación mínima (25 pts)",
+      "_score_esperado": 25,
+      "_clasificacion_esperada": "Frío",
+      "nombre": "Luis Torres",
+      "empresa": "Autónomo",
+      "email": "luis@gmail.com",
+      "origen": "publicidad",
+      "presupuesto": "menos_1k",
+      "urgencia": "sin_definir",
+      "servicio": "diseno",
+      "tamanyo_empresa": "autonomo"
+    }
+  ],
+
+  "desglose_puntuacion": {
+    "_descripcion": "Referencia de puntos esperados por cada combinación",
+    "origen":      { "referido": 25, "evento": 20, "seo": 15, "linkedin": 15, "publicidad": 10 },
+    "presupuesto": { "mas_10k": 30, "5k_10k": 20, "1k_5k": 10, "menos_1k": 5 },
+    "urgencia":    { "inmediata": 25, "1_3meses": 15, "3_6meses": 10, "sin_definir": 5 },
+    "servicio":    { "consultoria": 20, "desarrollo": 15, "marketing": 15, "diseno": 10 },
+    "empresa":     { "enterprise": 20, "mediana": 15, "pequena": 10, "autonomo": 5 }
+  }
+}

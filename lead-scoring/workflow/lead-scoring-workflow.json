@@ -1,0 +1,174 @@
+{
+  "name": "Lead Scoring — Sagatech",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-scoring",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook",
+      "name": "Webhook Alta Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ─── PARSER DE TALLY ───────────────────────────────────────\n// Si el lead viene de Tally, parsea el array de campos.\n// Si viene de un POST directo (cURL/Postman), usa los campos directamente.\n\nconst body = $input.first().json.body;\n\nlet lead = {};\n\n// Detectar si viene de Tally (tiene data.fields)\nif (body.data && body.data.fields) {\n  const fields = body.data.fields;\n  const f = {};\n  fields.forEach(field => { f[field.label] = field.value; });\n  lead = {\n    nombre:          f['Nombre completo'] || '',\n    email:           f['Email'] || '',\n    empresa:         f['Nombre de tu empresa'] || '',\n    origen:          (f['¿Cómo nos has conocido?'] || '').toLowerCase().trim(),\n    presupuesto:     (f['¿Cuál es tu presupuesto aproximado?'] || '').toLowerCase().trim(),\n    urgencia:        (f['¿Con qué urgencia necesitas el servicio?'] || '').toLowerCase().trim(),\n    servicio:        (f['¿Qué servicio te interesa?'] || '').toLowerCase().trim(),\n    tamanyo_empresa: (f['¿Cuál es el tamaño de tu empresa?'] || '').toLowerCase().trim(),\n  };\n} else {\n  // POST directo\n  lead = {\n    nombre:          body.nombre || '',\n    email:           body.email  || '',\n    empresa:         body.empresa || '',\n    origen:          (body.origen || '').toLowerCase().trim(),\n    presupuesto:     (body.presupuesto || '').toLowerCase().trim(),\n    urgencia:        (body.urgencia || '').toLowerCase().trim(),\n    servicio:        (body.servicio || '').toLowerCase().trim(),\n    tamanyo_empresa: (body.tamanyo_empresa || '').toLowerCase().trim(),\n  };\n}\n\nreturn [{ json: lead }];"
+      },
+      "id": "node-parse",
+      "name": "Parsear Origen (Tally o POST directo)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ─── MOTOR DE SCORING ───────────────────────────────────────\nconst lead = $input.first().json;\n\nconst RULES = {\n  origen:      { 'referido': 25, 'evento': 20, 'seo': 15, 'linkedin': 15, 'publicidad': 10 },\n  presupuesto: { 'mas_10k': 30, '5k_10k': 20, '1k_5k': 10, 'menos_1k': 5 },\n  urgencia:    { 'inmediata': 25, '1_3meses': 15, '3_6meses': 10, 'sin_definir': 5 },\n  servicio:    { 'consultoria': 20, 'desarrollo': 15, 'marketing': 15, 'diseno': 10 },\n  empresa:     { 'enterprise': 20, 'mediana': 15, 'pequena': 10, 'autonomo': 5 }\n};\n\nfunction pts(tabla, valor) {\n  return tabla[(valor || '').toLowerCase().trim()] ?? 0;\n}\n\nconst pts_origen      = pts(RULES.origen,      lead.origen);\nconst pts_presupuesto = pts(RULES.presupuesto, lead.presupuesto);\nconst pts_urgencia    = pts(RULES.urgencia,    lead.urgencia);\nconst pts_servicio    = pts(RULES.servicio,    lead.servicio);\nconst pts_empresa     = pts(RULES.empresa,     lead.tamanyo_empresa);\n\nconst score_total = pts_origen + pts_presupuesto + pts_urgencia + pts_servicio + pts_empresa;\n\nlet clasificacion, prioridad, accion;\nif (score_total >= 80) {\n  clasificacion = 'Caliente'; prioridad = 'ALTA';  accion = 'Llamar hoy — no esperar';\n} else if (score_total >= 50) {\n  clasificacion = 'Templado'; prioridad = 'MEDIA'; accion = 'Seguimiento esta semana';\n} else {\n  clasificacion = 'Frio';     prioridad = 'BAJA';  accion = 'Secuencia nurturing';\n}\n\nreturn [{ json: {\n  id: new Date().getTime().toString(),\n  nombre: lead.nombre, empresa: lead.empresa, email: lead.email,\n  origen: lead.origen, presupuesto: lead.presupuesto, urgencia: lead.urgencia,\n  servicio: lead.servicio, tamanyo_empresa: lead.tamanyo_empresa,\n  pts_origen, pts_presupuesto, pts_urgencia, pts_servicio, pts_empresa,\n  score_total, clasificacion, prioridad, accion,\n  fecha_entrada: new Date().toLocaleString('es-ES'),\n  estado_comercial: 'Nuevo'\n}}];"
+      },
+      "id": "node-score",
+      "name": "Calcular Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": { "__rl": true, "value": "TU_SPREADSHEET_ID", "mode": "id" },
+        "sheetName":  { "__rl": true, "value": "Leads_DB", "mode": "name" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID":               "={{ $json.id }}",
+            "Nombre":           "={{ $json.nombre }}",
+            "Empresa":          "={{ $json.empresa }}",
+            "Email":            "={{ $json.email }}",
+            "Origen":           "={{ $json.origen }}",
+            "Presupuesto":      "={{ $json.presupuesto }}",
+            "Urgencia":         "={{ $json.urgencia }}",
+            "Servicio":         "={{ $json.servicio }}",
+            "Tamaño_empresa":   "={{ $json.tamanyo_empresa }}",
+            "Pts_Origen":       "={{ $json.pts_origen }}",
+            "Pts_Presupuesto":  "={{ $json.pts_presupuesto }}",
+            "Pts_Urgencia":     "={{ $json.pts_urgencia }}",
+            "Pts_Servicio":     "={{ $json.pts_servicio }}",
+            "Pts_Empresa":      "={{ $json.pts_empresa }}",
+            "Score_Total":      "={{ $json.score_total }}",
+            "Clasificacion":    "={{ $json.clasificacion }}",
+            "Fecha_entrada":    "={{ $json.fecha_entrada }}",
+            "Estado_comercial": "={{ $json.estado_comercial }}"
+          }
+        }
+      },
+      "id": "node-sheets",
+      "name": "Guardar en Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.clasificacion }}",
+              "operation": "equals",
+              "value2": "Caliente"
+            }
+          ]
+        }
+      },
+      "id": "node-if-caliente",
+      "name": "¿Es Caliente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.clasificacion }}",
+              "operation": "equals",
+              "value2": "Templado"
+            }
+          ]
+        }
+      },
+      "id": "node-if-templado",
+      "name": "¿Es Templado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1120, 460]
+    },
+    {
+      "parameters": {
+        "sendTo": "comercial@tuempresa.com",
+        "subject": "=🔥 Lead CALIENTE: {{ $json.nombre }} ({{ $json.score_total }} pts)",
+        "emailType": "html",
+        "message": "=<h2>🔥 Nuevo lead CALIENTE — actuar hoy</h2><table><tr><td><b>Nombre:</b></td><td>{{ $json.nombre }}</td></tr><tr><td><b>Empresa:</b></td><td>{{ $json.empresa }}</td></tr><tr><td><b>Email:</b></td><td>{{ $json.email }}</td></tr></table><hr><h3>Puntuación: {{ $json.score_total }}/120 pts</h3><p>Origen ({{ $json.pts_origen }}) + Presupuesto ({{ $json.pts_presupuesto }}) + Urgencia ({{ $json.pts_urgencia }}) + Servicio ({{ $json.pts_servicio }}) + Empresa ({{ $json.pts_empresa }})</p><hr><p><b style='color:red'>⚡ Acción: {{ $json.accion }}</b></p>"
+      },
+      "id": "node-email-caliente",
+      "name": "Email — Lead Caliente",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1340, 220]
+    },
+    {
+      "parameters": {
+        "sendTo": "comercial@tuempresa.com",
+        "subject": "=🌡️ Lead templado: {{ $json.nombre }} — seguimiento esta semana",
+        "emailType": "html",
+        "message": "=<h2>🌡️ Nuevo lead TEMPLADO</h2><p><b>Nombre:</b> {{ $json.nombre }}</p><p><b>Empresa:</b> {{ $json.empresa }}</p><p><b>Email:</b> {{ $json.email }}</p><hr><p><b>Score:</b> {{ $json.score_total }}/120 pts</p><p><b>Acción:</b> {{ $json.accion }}</p>"
+      },
+      "id": "node-email-templado",
+      "name": "Email — Lead Templado",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1340, 400]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"ok\", \"score\": {{ $json.score_total }}, \"clasificacion\": \"{{ $json.clasificacion }}\" }"
+      },
+      "id": "node-response",
+      "name": "Responder OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1340, 560]
+    }
+  ],
+  "connections": {
+    "Webhook Alta Lead":                   { "main": [[{ "node": "Parsear Origen (Tally o POST directo)", "type": "main", "index": 0 }]] },
+    "Parsear Origen (Tally o POST directo)": { "main": [[{ "node": "Calcular Score", "type": "main", "index": 0 }]] },
+    "Calcular Score":                      { "main": [[{ "node": "Guardar en Google Sheets", "type": "main", "index": 0 }]] },
+    "Guardar en Google Sheets":            { "main": [[{ "node": "¿Es Caliente?", "type": "main", "index": 0 }]] },
+    "¿Es Caliente?": {
+      "main": [
+        [{ "node": "Email — Lead Caliente", "type": "main", "index": 0 }],
+        [{ "node": "¿Es Templado?",         "type": "main", "index": 0 }]
+      ]
+    },
+    "¿Es Templado?": {
+      "main": [
+        [{ "node": "Email — Lead Templado", "type": "main", "index": 0 }],
+        [{ "node": "Responder OK",          "type": "main", "index": 0 }]
+      ]
+    },
+    "Email — Lead Caliente": { "main": [[{ "node": "Responder OK", "type": "main", "index": 0 }]] },
+    "Email — Lead Templado": { "main": [[{ "node": "Responder OK", "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCreatedBy": "Sagatech",
+    "description": "Sistema de scoring automático de leads — puntúa, clasifica y notifica cada lead entrante.",
+    "version": "1.0.0"
+  }
+}
