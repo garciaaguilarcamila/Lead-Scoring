@@ -138,5 +138,3 @@ node scripts/scoring-engine.js
 Las reglas de puntuación se modifican en el nodo **Code** del workflow o en `config/config.example.json`. Puedes cambiar los criterios, los pesos y los umbrales de clasificación para adaptarlos a cualquier negocio.
 
 ---
-
-*Sagatech — Automatizaciones para empresas*
