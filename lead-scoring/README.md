@@ -1,5 +1,4 @@
 # 🎯 Lead Scoring Automático
-**Automatización #3 — Sagatech**
 
 Sistema que puntúa y clasifica cada lead entrante como 🔥 Caliente, 🌡️ Templado o ❄️ Frío — sin intervención humana.
 
